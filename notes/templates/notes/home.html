@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteVerse - AI Paper Assistant</title>
+</head>
+<body>
+    <h1>Welcome to NoteVerse - Your AI Paper Assistant</h1>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="file">Upload PDF:</label>
+        <input type="file" id="file" name="file" accept=".pdf" required><br><br>
+        
+        <label for="query">Enter your query:</label>
+        <input type="text" id="query" name="query" required><br><br>
+        
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if response %}
+        <h2>AI Response:</h2>
+        <p>{{ response }}</p>
+    {% endif %}
+
+</html>
