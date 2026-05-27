@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteVerse - Register</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-center items-center p-4">
+
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-xlmy-8">
+        
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center space-x-2 mb-2">
+                <span class="text-2xl font-bold tracking-tight text-indigo-600">NoteVerse</span>
+            </div>
+            <h1 class="text-xl font-semibold text-slate-900">Create an account</h1>
+            <p class="text-sm text-slate-500 mt-1">Get started organizing your research papers with AI</p>
+        </div>
+
+        <!-- Form Elements -->
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+
+            <div>
+                <label for="username" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Username
+                </label>
+                <input type="text" id="username" name="username" required placeholder="Choose a unique username"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+            </div>
+
+   
+            <div>
+                <label for="email" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Email Address
+                </label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+            </div>
+
+  
+            <div>
+                <label for="password1" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Password
+                </label>
+                <input type="password" id="password1" name="password1" required placeholder="••••••••"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+            </div>
+
+  
+            <div>
+                <label for="password2" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Confirm Password
+                </label>
+                <input type="password" id="password2" name="password2" required placeholder="••••••••"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-3 px-4 rounded-lg transition shadow-md mt-2">
+                Create Account
+            </button>
+        </form>
+
+    
+        <div class="border-t border-slate-100 mt-6 pt-5 text-center">
+            <p class="text-sm text-slate-500">
+                Already have an account? 
+                <a href="{% url 'login' %}" class="font-medium text-indigo-600 hover:text-indigo-700 transition underline decoration-indigo-200 underline-offset-4">
+                    Sign in here
+                </a>
+            </p>
+        </div>
+
+    </div>
+
+
+    <a href="{% url 'home' %}" class="mb-6 text-xs text-slate-400 hover:text-slate-600 transition">
+        ← Back to Home
+    </a>
+
+</body>
+</html>
