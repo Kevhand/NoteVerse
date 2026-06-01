@@ -4,23 +4,125 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NoteVerse - AI Paper Assistant</title>
+    <!-- Tailwind CSS for modern, clean styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <h1>Welcome to NoteVerse - Your AI Paper Assistant</h1>
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <label for="file">Upload PDF:</label>
-        <input type="file" id="file" name="file" accept=".pdf" required><br><br>
-        
-        <label for="query">Enter your query:</label>
-        <input type="text" id="query" name="query" required><br><br>
-        
-        <button type="submit">Submit</button>
-    </form>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
-    {% if response %}
-        <h2>AI Response:</h2>
-        <p>{{ response }}</p>
-    {% endif %}
+    <!-- Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-2">
+            <span class="text-xl font-bold tracking-tight text-indigo-600">NoteVerse</span>
+            <span class="text-xs bg-indigo-50 text-indigo-600 font-semibold px-2 py-1 rounded-full border border-indigo-100">AI Assistant</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="{% url 'dashboard' %}" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Dashboard</a>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'logout' %}" class="text-sm font-medium text-rose-600 hover:text-rose-700 transition bg-rose-50 px-3 py-1.5 rounded-md">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition px-4 py-1.5 rounded-md shadow-sm">Login</a>
+            {% endif %}
+        </div>
+    </nav>
 
+    <!-- Main Layout Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Left Column: Upload & Tools -->
+        <div class="md:col-span-1 space-y-6">
+            
+            <!-- Auth Warning Banner -->
+            {% if not request.user.is_authenticated %}
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col space-y-2">
+                <p class="text-sm text-amber-800 font-medium">You are browsing as a guest.</p>
+                <a href="{% url 'login' %}" class="text-xs text-amber-900 underline font-semibold hover:text-amber-950">Log in to save your history →</a>
+            </div>
+            {% endif %}
+
+            <!-- Upload Card -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">Document Setup</h3>
+                <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label for="file" class="block text-sm font-medium text-slate-700 mb-2">Upload research paper</label>
+                        <input type="file" id="file" name="file" accept=".pdf" 
+                               class="block w-full text-sm text-slate-500
+                                      file:mr-4 file:py-2 file:px-4
+                                      file:rounded-md file:border-0
+                                      file:text-sm file:font-semibold
+                                      file:bg-indigo-50 file:text-indigo-700
+                                      hover:file:bg-indigo-100
+                                      border border-slate-200 rounded-lg p-2 bg-slate-50 cursor-pointer">
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm py-2 px-4 rounded-lg transition shadow-sm">
+                        Process PDF
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Chat Workspace -->
+        <div class="md:col-span-2 flex flex-col bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden min-h-[500px]">
+            
+            <!-- Workspace Header -->
+            <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4">
+                <h2 class="font-semibold text-slate-800">Research Assistant Workspace</h2>
+                <p class="text-xs text-slate-500">Ask questions, extract summaries, or synthesize arguments</p>
+            </div>
+
+            <!-- Chat Stream / Responses -->
+            <div class="flex-1 p-6 space-y-4 overflow-y-auto max-h-[400px]">
+                
+                <!-- Historical Chats -->
+                {% for chat in chat_history %}
+                    <!-- User Question -->
+                    <div class="flex flex-col items-end">
+                        <div class="bg-indigo-600 text-white text-sm rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[85%] shadow-sm">
+                            {{ chat.question }}
+                        </div>
+                    </div>
+                    <!-- AI Response -->
+                    <div class="flex flex-col items-start">
+                        <div class="bg-slate-100 text-slate-800 text-sm rounded-2xl rounded-tl-none px-4 py-2.5 max-w-[85%] border border-slate-200/60">
+                            {{ chat.response }}
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Dynamic/Current Response Output -->
+                {% if response %}
+                    <div class="border-t border-indigo-100 pt-4 mt-4">
+                        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 block mb-2">Latest Response</span>
+                        <div class="bg-indigo-50/50 border border-indigo-100 text-slate-800 text-sm rounded-xl p-4 prose">
+                            {{ response }}
+                        </div>
+                    </div>
+                {% elif not chat_history %}
+                    <!-- Empty State -->
+                    <div class="h-full flex flex-col items-center justify-center text-center p-8 opacity-60 my-auto">
+                        <p class="text-sm font-medium text-slate-500">No active conversation</p>
+                        <p class="text-xs text-slate-400 max-w-xs mt-1">Upload a document or type a query below to kickstart your research.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Query Input Form Footer -->
+            <div class="border-t border-slate-100 p-4 bg-slate-50/50">
+                <form method="post" class="flex gap-2">
+                    {% csrf_token %}
+                    <div class="flex-1">
+                        <input type="text" id="query" name="query" required placeholder="Ask anything about the paper..."
+                               class="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+                    </div>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-5 py-2.5 rounded-lg transition shadow-sm whitespace-nowrap">
+                        Ask Question
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+</body>
 </html>
